@@ -61,6 +61,12 @@ jobs:
         run: |
           node -e "const s=require('./coverage/coverage-summary.json'); if(!s||!s.total||s.total.lines.pct<80){console.error('Coverage below 80%'); process.exit(1);} console.log('Coverage OK');"
       - run: npm run generate:openapi
+      - name: Verify committed OpenAPI spec is up to date
+        run: |
+          if ! git diff --exit-code docs/openapi.yaml; then
+            echo "ERROR: docs/openapi.yaml is out of date. Run 'npm run generate:openapi' and commit the result."
+            exit 1
+          fi
       - run: npm run publish:types
         if: github.ref == 'refs/heads/main'
         env:
